@@ -74,6 +74,16 @@ function options_screen () --> nil
         })
     table.insert(options,
         {
+            name = TEXT.media_unit_option,
+            current = (media_unit == "ms0:/") and 1 or 2,
+            options = {
+                {TEXT.media_unit_ms0, "ms0:/"},
+                {TEXT.media_unit_ef0, "ef0:/"}
+            },
+            key = "media_unit"
+        })
+    table.insert(options,
+        {
             name = TEXT.cached_loading,
             current = cached_loading and 2 or 1,
             options = {

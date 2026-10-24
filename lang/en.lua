@@ -65,4 +65,7 @@ TEXT = {
     invalid_iso = "Invalid ISO",
     clear_mod_cache = "Clear Mod Cache",
     cached_loading = "Cached mod loading",
+    media_unit_option = "Media Unit",
+    media_unit_ms0 = "Memory Stick",
+    media_unit_ef0 = "GO Internal Storage",
 }

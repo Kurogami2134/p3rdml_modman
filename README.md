@@ -223,6 +223,8 @@ Adding the `Version` key allows the mod manager to correctly load only mods that
 
 * FilesOG may be used to add original hardware specific versions for mods.
 
+* FilesPSPGO is used to include alternative versions of mods that may need access to ef0:/ instead of ms0:/.
+
 * If the `Version` key is omitted the mod manager will asume it's `NOHD`
 
 #### Description

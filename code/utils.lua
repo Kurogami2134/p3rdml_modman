@@ -4,6 +4,10 @@ function int_to_bytes(int) --> bytes
     return bin
 end
 
+function works_in_current_version (ver) --> bool
+    return ver < VERSION
+end
+
 function file_copy(origin, dest, is_file) --> nil
     local target
     if not is_file and not files.exists(dest) then

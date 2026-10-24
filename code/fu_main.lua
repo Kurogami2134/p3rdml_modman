@@ -16,7 +16,7 @@ buttons.interval(10, 10)
 
 function create_index(MODS) --> nil
     table.sort(MODS)
-    local file = io.open("ms0:/"..modloader_root.."/NATIVEPSP/FILE.BIN", "wb")
+    local file = io.open(media_unit..modloader_root.."/NATIVEPSP/FILE.BIN", "wb")
     local integer
     for i=1,207 do
         integer = 0
@@ -31,15 +31,15 @@ end
 
 
 function clear_files () --> nil
-    files.delete("ms0:/"..modloader_root.."/NATIVEPSP/")
-    files.mkdir("ms0:/"..modloader_root.."/NATIVEPSP/")
+    files.delete(media_unit..modloader_root.."/NATIVEPSP/")
+    files.mkdir(media_unit..modloader_root.."/NATIVEPSP/")
 end
 
 function copy_file (mod, origin, dest) --> nil
-    if files.exists("ms0:/"..modloader_root.."/NATIVEPSP/"..dest) then
-        files.delete("ms0:/"..modloader_root.."/NATIVEPSP/"..dest)
+    if files.exists(media_unit..modloader_root.."/NATIVEPSP/"..dest) then
+        files.delete(media_unit..modloader_root.."/NATIVEPSP/"..dest)
     end
-    file_copy(MODS_DIR..mod.."/"..origin, "ms0:/"..modloader_root.."/NATIVEPSP/"..dest, true, true)
+    file_copy(MODS_DIR..mod.."/"..origin, media_unit..modloader_root.."/NATIVEPSP/"..dest, true, true)
 end
 
 function get_target(mod_id) --> str
@@ -55,11 +55,11 @@ end
 function install_mods (mods) --> nil
     save_enabled(mods)
 
-    if not files.exists("ms0:/"..modloader_root) then
-        files.mkdir("ms0:/PSP")
-        files.mkdir("ms0:/PSP/SAVEDATA")
-        files.mkdir("ms0:/"..modloader_root)
-        files.mkdir("ms0:/"..modloader_root.."/NATIVE_PSP")
+    if not files.exists(media_unit..modloader_root) then
+        files.mkdir(media_unit.."PSP")
+        files.mkdir(media_unit.."PSP/SAVEDATA")
+        files.mkdir(media_unit..modloader_root)
+        files.mkdir(media_unit..modloader_root.."/NATIVE_PSP")
     end
 
     local replaced = ""
@@ -81,11 +81,12 @@ function install_mods (mods) --> nil
             if info["type"] == "Pack" then
             elseif info["type"] == "Code" then
                 do_build_mods = true
-                if not code_mods[info.priority] then
+                local prio = get_priority(mod, sub_mod)
+                if not code_mods[prio] then
                     prio_set = {}
-                    code_mods[info.priority] = prio_set
+                    code_mods[prio] = prio_set
                 end
-                table.insert(code_mods[info.priority], mod)
+                table.insert(code_mods[prio], mod)
             elseif info["type"] == "EquipSET" then
                 dest_ids = dest_ids..mod..":"..info["dest_id"]..";"
                 file = split(get_mod_files(mod), ";")
@@ -130,7 +131,7 @@ function install_mods (mods) --> nil
     end
     if do_build_mods then
         build_mods_bin(code_mods)
-        file_copy(data_dir.."/PRELOAD.BIN", "ms0:/"..modloader_root, false)
+        file_copy(data_dir.."/PRELOAD.BIN", media_unit..modloader_root, false)
     end
     if compile_anims then
         build_animations(anim_mods)
@@ -142,7 +143,7 @@ end
 
 function build_mods_bin (mod_table) --> nil
     local mod_files, file_name, file, priority
-    file = io.open("ms0:/"..modloader_root.."/MMMODS.BIN", "w")
+    file = io.open(media_unit..modloader_root.."/MMMODS.BIN", "w")
 
     for priority=0, 5 do
         if mod_table[tostring(priority)] then
@@ -153,7 +154,7 @@ function build_mods_bin (mod_table) --> nil
                     file:write(string.char(string.len(file_name)+2))
                     file:write("/"..file_name..string.char(0))
 
-                    file_copy(MODS_DIR..mod.."/"..mod_file, "ms0:/"..modloader_root.."/MMMODS", false)
+                    file_copy(MODS_DIR..mod.."/"..mod_file, media_unit..modloader_root.."/MMMODS", false)
                 end
             end
         end
@@ -300,7 +301,7 @@ function main () --> nil
     end
 
     if (circle_to_confirm and buttons.circle) or (not circle_to_confirm and buttons.cross) then -- confirm button
-        toggle_mod_and_deps()
+        toggle_mod_and_deps(mods, mod_ids[page*10+index])
     elseif buttons.triangle then
         install_mods(mods)
     elseif buttons.square then

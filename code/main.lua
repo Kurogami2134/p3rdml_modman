@@ -16,16 +16,16 @@ buttons.interval(10, 10)
 
 
 function clear_files () --> nil
-    files.delete("ms0:/"..modloader_root.."/FILES/")
-    files.mkdir("ms0:/"..modloader_root.."/FILES/")
+    files.delete(media_unit..modloader_root.."/FILES/")
+    files.mkdir(media_unit..modloader_root.."/FILES/")
 end
 
 function copy_file (mod, origin, dest) --> nil
-    if files.exists("ms0:/"..modloader_root.."/FILES/"..dest) then
-        files.delete("ms0:/"..modloader_root.."/FILES/"..dest)
+    if files.exists(media_unit..modloader_root.."/FILES/"..dest) then
+        files.delete(media_unit..modloader_root.."/FILES/"..dest)
     end
-    file_copy(MODS_DIR..mod.."/"..origin, "ms0:/"..modloader_root.."/FILES/"..dest, true)
-    --files.rename("ms0:/"..modloader_root.."/files/"..files.nopath(origin), "ms0:/"..modloader_root.."/files/"..dest)
+    file_copy(MODS_DIR..mod.."/"..origin, media_unit..modloader_root.."/FILES/"..dest, true)
+    --files.rename(media_unit..modloader_root.."/files/"..files.nopath(origin), media_unit..modloader_root.."/files/"..dest)
 end
 
 function get_target(mod_id, sub_mod) --> str
@@ -57,6 +57,11 @@ function get_mod_files(mod_id, sub_mod) --> str
         local file_og = ini.read(MODS_DIR..mod_id.."/mod.ini", sub_mod, "FilesOG", "null")
         if file_og != "null" then
             file = file_og
+        end
+    elseif (media_unit == "ef0:/") then
+        local file_pspgo = ini.read(MODS_DIR..mod_id.."/mod.ini", sub_mod, "FilesPSPGO", "null")
+        if file_pspgo != "null" then
+            file = file_pspgo
         end
     end
 
@@ -137,10 +142,10 @@ end
 function install_mods (mods) --> nil
     save_enabled(mods)
 
-    if not files.exists("ms0:/"..modloader_root) then
-        files.mkdir("ms0:/"..modloader_root)
-        files.mkdir("ms0:/"..modloader_root.."/FILES")
-        files.mkdir("ms0:/"..modloader_root.."/MODS")
+    if not files.exists(media_unit..modloader_root) then
+        files.mkdir(media_unit..modloader_root)
+        files.mkdir(media_unit..modloader_root.."/FILES")
+        files.mkdir(media_unit..modloader_root.."/MODS")
     end
 
     local data = {
@@ -188,7 +193,11 @@ function install_mods (mods) --> nil
         build_animations(data.anim_mods)
     end
 
-    file_copy(data_dir.."/PRELOAD.BIN", "ms0:/"..modloader_root, false)
+    if media_unit == "ef0:/" then
+        file_copy(data_dir.."/GO/PRELOAD.BIN", media_unit..modloader_root, false)
+    else
+        file_copy(data_dir.."/PRELOAD.BIN", media_unit..modloader_root, false)
+    end
 
     msg_box(TEXT.mods_applied, 50)
 end
@@ -203,7 +212,7 @@ function build_patches (patch_mods)  --> nil
             file:close()
         end
         
-        file = io.open("ms0:/"..modloader_root.."/FILES/"..target.."P", "wb")
+        file = io.open(media_unit..modloader_root.."/FILES/"..target.."P", "wb")
         file:write("0.01")
         file:write(data)
         file:write(int_to_bytes(-1))
@@ -265,7 +274,7 @@ end
 
 function build_mods_bin (mod_table) --> nil
     local mod_files, file_name, file, priority
-    file = io.open("ms0:/"..modloader_root.."/MODS.BIN", "w")
+    file = io.open(media_unit..modloader_root.."/MODS.BIN", "w")
     
     for priority=0, 5 do
         if mod_table[tostring(priority)] then
@@ -276,7 +285,7 @@ function build_mods_bin (mod_table) --> nil
                     file:write(string.char(string.len(file_name)+2))
                     file:write("/"..file_name..string.char(0))
 
-                    file_copy(MODS_DIR..mod[1].."/"..mod_file, "ms0:/"..modloader_root.."/MODS", false)
+                    file_copy(MODS_DIR..mod[1].."/"..mod_file, media_unit..modloader_root.."/MODS", false)
                 end
             end
         end

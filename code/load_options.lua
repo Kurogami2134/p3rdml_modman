@@ -16,6 +16,7 @@ function load_options () --> nil
     always_clear = "true" == ini.read("user/options.ini", "always_clear", "false")
     use_ppsspp_ver = "true" == ini.read("user/options.ini", "use_ppsspp_ver", "false")
     cached_loading = "true" == ini.read("user/options.ini", "cached_loading", "true")
+    media_unit = ini.read("user/options.ini", "media_unit", "ms0:/")
 
     dofile("lang/"..language..".lua")
 end

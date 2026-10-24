@@ -61,7 +61,7 @@ function find_file(cur_path, header) --> string
 end
 
 function patch_menu() --> nil
-    local iso_path = find_file("ms0:/", TEXT.select_iso)
+    local iso_path = find_file(media_unit, TEXT.select_iso)
     if iso_path == nil then
         msg_box(TEXT.patch_canceled, 50)
         return

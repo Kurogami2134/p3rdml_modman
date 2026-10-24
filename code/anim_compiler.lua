@@ -78,9 +78,9 @@ function build_anim_pack (anims, fu) --> bytes
         anim_data = anim_data..anim[2]
     end
     if fu then
-        file = io.open("ms0:/"..modloader_root.."/MMMODS/SPANIMPACK.BIN", "wb")
+        file = io.open(media_unit..modloader_root.."/MMMODS/SPANIMPACK.BIN", "wb")
     else
-        file = io.open("ms0:/"..modloader_root.."/MODS/SPANIMPACK.BIN", "wb")
+        file = io.open(media_unit..modloader_root.."/MODS/SPANIMPACK.BIN", "wb")
         file:write("0.01"..int_to_bytes(0))
     end
     file:write(int_to_bytes(anim_start_offset)..int_to_bytes(#entries+4+#anim_data))
