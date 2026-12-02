@@ -3,6 +3,7 @@ color.loadpalette()
 
 file = io.open("VERSION", "r")
 VERSION = file:read()
+VERSION_NAME = file:read()
 file:close()
 
 
@@ -50,6 +51,7 @@ while true do
     end
 
     screen.print(23, 257, VERSION)
+    screen.print(120, 258, VERSION_NAME, 0.5)
 
     if buttons.right then
         selection = selection + 1

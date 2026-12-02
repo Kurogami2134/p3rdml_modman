@@ -67,63 +67,26 @@ function load_cat_set_list() --> table[str], int
 end
 
 function load_set_list() --> table[str], int
-    categories = {
-        Female_Blademaster = {
-            names = {},
-            count = 0
-        },
-        Female_Gunner = {
-            names = {},
-            count = 0
-        },
-        Female_Generic = {
-            names = {},
-            count = 0
-        },
-        Male_Blademaster = {
-            names = {},
-            count = 0
-        },
-        Male_Gunner = {
-            names = {},
-            count = 0
-        },
-        Male_Generic = {
+    category_ids = ini.read(data_dir.."/"..language.."/EQUIPMENT_LIST/SET.ini", "categories", "")
+    categories = {}
+    local category_names = {}
+    for category_id in string.gmatch(category_ids, "([^,]+)") do
+        local cat_info = {}
+        for field in string.gmatch(category_id, "([^|]+)") do
+            table.insert(cat_info, field)
+        end
+        table.insert(category_names, cat_info[2])
+        categories[cat_info[2]] = {
             names = {},
             count = 0
         }
-    }
-    sets = ini.read(data_dir.."/"..language.."/EQUIPMENT_LIST/SET.ini", "setsfb", "")
-    for set in string.gmatch(sets, "([^,]+)") do
-        table.insert(categories["Female_Blademaster"]["names"], set)
-        categories["Female_Blademaster"]["count"] += 1
+        sets = ini.read(data_dir.."/"..language.."/EQUIPMENT_LIST/SET.ini", cat_info[1], "")
+        for set in string.gmatch(sets, "([^,]+)") do
+            table.insert(categories[cat_info[2]]["names"], set)
+            categories[cat_info[2]]["count"] += 1
+        end
     end
-    sets = ini.read(data_dir.."/"..language.."/EQUIPMENT_LIST/SET.ini", "setsfg", "")
-    for set in string.gmatch(sets, "([^,]+)") do
-        table.insert(categories["Female_Gunner"]["names"], set)
-        categories["Female_Gunner"]["count"] += 1
-    end
-    sets = ini.read(data_dir.."/"..language.."/EQUIPMENT_LIST/SET.ini", "setsf", "")
-    for set in string.gmatch(sets, "([^,]+)") do
-        table.insert(categories["Female_Generic"]["names"], set)
-        categories["Female_Generic"]["count"] += 1
-    end
-    sets = ini.read(data_dir.."/"..language.."/EQUIPMENT_LIST/SET.ini", "setsmb", "")
-    for set in string.gmatch(sets, "([^,]+)") do
-        table.insert(categories["Male_Blademaster"]["names"], set)
-        categories["Male_Blademaster"]["count"] += 1
-    end
-    sets = ini.read(data_dir.."/"..language.."/EQUIPMENT_LIST/SET.ini", "setsmg", "")
-    for set in string.gmatch(sets, "([^,]+)") do
-        table.insert(categories["Male_Gunner"]["names"], set)
-        categories["Male_Gunner"]["count"] += 1
-    end
-    sets = ini.read(data_dir.."/"..language.."/EQUIPMENT_LIST/SET.ini", "setsm", "")
-    for set in string.gmatch(sets, "([^,]+)") do
-        table.insert(categories["Male_Generic"]["names"], set)
-        categories["Male_Generic"]["count"] += 1
-    end
-    return categories
+    return categories, category_names
 end
 
 function load_cat_set (name) --> str
@@ -142,9 +105,8 @@ end
 function select_replace (equip_type) --> nil
     local set_names, set_count, categories, cat_names, cat_idx, parts
     if equip_type == "SET" then
-        categories = load_set_list()
-        cat_names = {"Female_Blademaster", "Female_Gunner", "Female_Generic", "Male_Blademaster", "Male_Gunner", "Male_Generic"}
-        cat_human_names = {TEXT.fem_blade, TEXT.fem_gun, TEXT.fem_gen, TEXT.male_blade, TEXT.male_gun, TEXT.male_gen}
+        categories, cat_names = load_set_list()
+        cat_human_names = cat_names
     elseif equip_type == "CATSET" then
         set_names, set_count = load_cat_set_list()
         cat_names = {"Cat"}

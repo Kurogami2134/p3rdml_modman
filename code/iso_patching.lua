@@ -68,7 +68,11 @@ function patch_menu() --> nil
     end
     local iso_info = game.info(iso_path)
     if iso_info and iso_info.DISC_ID == "ULJM05800" then
-        patch_iso("PATCHES/PSP.BIN", iso_path)
+        if (media_unit == "ef0:/") then
+            patch_iso("PATCHES/GO.BIN", iso_path)
+        else
+            patch_iso("PATCHES/PSP.BIN", iso_path)
+        end
     elseif iso_info and iso_info.DISC_ID == "NPJB40001" then
         patch_iso("PATCHES/HD.BIN", iso_path)
     else
